@@ -39,6 +39,10 @@ public class PlayerHealth : MonoBehaviour
         UpdateHearts();
         if (hearts == 0) { Die(); return; }
         Sfx.Play(Sound.HitPlayer);
+        Juice.Hit(transform.position);
+        Juice.Flash(sr);
+        Juice.Shake(0.25f, 0.25f);
+        Juice.HitStop(0.08f);
 
         invincibleUntil = Time.time + stats.invincibleTime;
         float dir = Mathf.Sign(transform.position.x - fromPosition.x);
@@ -84,6 +88,8 @@ public class PlayerHealth : MonoBehaviour
         sr.enabled = true;
         sr.color = Color.gray;
         Sfx.Play(Sound.DeathPlayer);
+        Juice.Death(transform.position, false);
+        Juice.Shake(0.35f, 0.35f);
         if (GameSession.Instance != null) GameSession.Instance.PlayerDied();
     }
 

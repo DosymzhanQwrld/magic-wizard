@@ -48,6 +48,7 @@ public class HeartPickup : MonoBehaviour
         if (player == null || player.IsDead) return;
         player.Heal(heal);
         Sfx.Play(Sound.Pickup);
+        Juice.Pickup(transform.position);
         Destroy(gameObject);
     }
 }

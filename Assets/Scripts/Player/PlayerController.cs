@@ -6,6 +6,10 @@ public class PlayerController : MonoBehaviour
 {
     [SerializeField] PlayerStats stats;
     [SerializeField] float stickDeadZone = 0.2f;
+    [SerializeField] float landingDustSpeed = -4f;
+
+    bool wasGrounded = true;
+    float lastFallSpeed;
 
     [Header("Ground check")]
     [SerializeField] LayerMask groundMask;
@@ -47,7 +51,15 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0f || InputLocked) return;
+        if (Time.timeScale == 0f) return;
+
+        bool grounded = IsGrounded();
+        if (grounded && !wasGrounded && lastFallSpeed < landingDustSpeed)
+            Juice.Dust((Vector2)transform.position + Vector2.down * groundCheckOffset);
+        wasGrounded = grounded;
+        lastFallSpeed = grounded ? 0f : rb.linearVelocity.y;
+
+        if (InputLocked) return;
 
         float x = moveAction.ReadValue<float>();
         if (joystick != null && Mathf.Abs(joystick.Value.x) > Mathf.Abs(x)) x = joystick.Value.x;

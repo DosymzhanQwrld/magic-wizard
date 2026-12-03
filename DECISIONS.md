@@ -27,3 +27,10 @@ What I asked the AI agent, what it got wrong, what I changed and why.
 2026-11-25  Sliders stay 0–1 in save.json and are converted to dB with Log10 × 20 (0 → -80 dB). AudioMixer.SetFloat does not work in Awake, so volumes are applied in Start and on every scene load.
 2026-11-25  The game had nothing to pick up, so killed enemies drop a heart (50%) that heals 1 HP; that is the pickup sound. Wind-up sounds start on the first frame of each wind-up (goblin, eye, archer aim, boss), so attacks are heard before they land. Repeated sounds get pitch 0.92–1.08.
 2026-11-25  Sounds: all effects come from four Kenney packs (CC0) and the music is "Gaming" by SoundSurfer from Pixabay. Where no clip matched exactly I took the closest one: lowRandom for the goblin growl, lowDown for the boss, scratch for the bow draw, pluck for the arrow and a shortened laser for the fireball. The menu plays the quiet middle part of the song as a loop, the level plays the whole song, so the crossfade is still audible. All clips were matched in loudness; jump, player hit and enemy hit have 3 clips each.
+
+## Week 13 — Juice pass
+
+2026-12-03  Asked the agent for game feel without editor setup scripts (I removed the Editor folder last week), so particles, screen shake, hit stop and the post-processing Volume (bloom, color adjustments, vignette) are all created from code in one Juice object that lives across scenes.
+2026-12-03  I built the HitFlash Shader Graph myself (Sprite Unlit: texture × vertex color, lerp to a white flash). First I named the property FlashAmout; the code looks for _FlashAmount, so I fixed the Reference. The flash is set with a MaterialPropertyBlock, so no new material is made on every hit.
+2026-12-03  Hit stop sets timeScale to 0 for 0.04–0.15 s and only gives time back if the game is not paused and the level is not over, so it can never unpause the game or unfreeze the victory screen.
+2026-12-03  Android caps games at 30 FPS by default, so the game now asks for 60. An on-screen FPS counter and an FX ON/OFF button were added for the 30+ FPS proof and the before/after video.

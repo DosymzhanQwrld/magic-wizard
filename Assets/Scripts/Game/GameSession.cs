@@ -21,6 +21,8 @@ public class GameSession : MonoBehaviour
 
     int score;
     bool levelOver;
+
+    public bool IsLevelOver => levelOver;
     float timeLeft;
     bool timerRunning;
     int levelIndex;
@@ -97,6 +99,8 @@ public class GameSession : MonoBehaviour
         if (victoryPanel != null) victoryPanel.SetActive(true);
         timerRunning = false;
         Sfx.Play(Sound.Win);
+        PlayerHealth player = FindFirstObjectByType<PlayerHealth>();
+        if (player != null) Juice.Win(player.transform.position + Vector3.up);
         SaveSystem.CompleteLevel(levelNumber, score, levelCount);
         if (victoryText != null) victoryText.text = $"{levelName} COMPLETE\nTries: {Tries}   Score: {score}\nBest: {SaveSystem.GetLevelBest(levelNumber)}";
         Debug.Log($"{levelName} complete in {Tries} tries");

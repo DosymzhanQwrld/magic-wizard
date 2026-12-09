@@ -79,7 +79,7 @@ public class ArcherEnemy : MonoBehaviour
             case State.Shoot:
                 if (arrowPrefab != null)
                 {
-                    Projectile arrow = Instantiate(arrowPrefab, BowPosition(), Quaternion.identity);
+                    Projectile arrow = Projectile.Spawn(arrowPrefab, BowPosition());
                     arrow.Launch(aimDirection, stats.arrowSpeed, stats.arrowDamage);
                     Sfx.Play(Sound.Arrow);
                 }

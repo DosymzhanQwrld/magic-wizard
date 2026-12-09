@@ -33,7 +33,7 @@ public class MainMenu : MonoBehaviour
     public void ShowMain()
     {
         Show(mainPanel);
-        if (bestScoreText != null) bestScoreText.text = $"BEST SCORE {SaveSystem.Data.bestScore}";
+        if (bestScoreText != null) bestScoreText.text = $"{Loc.Get("best_score")} {SaveSystem.Data.bestScore}";
     }
 
     public void OpenLevelSelect()

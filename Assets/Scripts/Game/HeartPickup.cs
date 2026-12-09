@@ -1,6 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// A heart that a killed enemy can drop. Touching it heals 1 heart and plays the pickup sound.
 public class HeartPickup : MonoBehaviour
 {
     const float Size = 0.6f;
@@ -10,16 +10,29 @@ public class HeartPickup : MonoBehaviour
     [SerializeField] float bobSpeed = 3f;
     [SerializeField] float lifeTime = 12f;
 
+    static readonly Stack<HeartPickup> pool = new Stack<HeartPickup>();
     static Sprite sprite;
+
     Vector3 start;
+    float dieAt;
 
     public static void Spawn(Vector3 position)
+    {
+        HeartPickup heart = null;
+        while (pool.Count > 0 && heart == null) heart = pool.Pop();
+        if (heart == null) heart = Create();
+
+        heart.start = position + Vector3.up * 0.3f;
+        heart.transform.position = heart.start;
+        heart.dieAt = Time.time + heart.lifeTime;
+        heart.gameObject.SetActive(true);
+    }
+
+    static HeartPickup Create()
     {
         if (sprite == null) sprite = Resources.Load<Sprite>("Heart");
 
         GameObject go = new GameObject("Heart Pickup");
-        go.transform.position = position + Vector3.up * 0.3f;
-
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = 10;
@@ -28,18 +41,20 @@ public class HeartPickup : MonoBehaviour
         CircleCollider2D trigger = go.AddComponent<CircleCollider2D>();
         trigger.isTrigger = true;
 
-        go.AddComponent<HeartPickup>();
-    }
-
-    void Start()
-    {
-        start = transform.position;
-        Destroy(gameObject, lifeTime);
+        return go.AddComponent<HeartPickup>();
     }
 
     void Update()
     {
         transform.position = start + Vector3.up * Mathf.Sin(Time.time * bobSpeed) * bobHeight;
+        if (Time.time >= dieAt) Release();
+    }
+
+    void Release()
+    {
+        if (!gameObject.activeSelf) return;
+        gameObject.SetActive(false);
+        pool.Push(this);
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -49,6 +64,6 @@ public class HeartPickup : MonoBehaviour
         player.Heal(heal);
         Sfx.Play(Sound.Pickup);
         Juice.Pickup(transform.position);
-        Destroy(gameObject);
+        Release();
     }
 }

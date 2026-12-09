@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -7,8 +8,35 @@ public class Projectile : MonoBehaviour
     [SerializeField] bool hitsPlayer;
     [SerializeField] LayerMask groundMask;
 
+    static readonly Dictionary<Projectile, Stack<Projectile>> pools = new Dictionary<Projectile, Stack<Projectile>>();
+
     Rigidbody2D rb;
     int damage;
+    float dieAt;
+    bool flying;
+    Projectile prefab;
+
+    public static Projectile Spawn(Projectile prefab, Vector3 position)
+    {
+        if (!pools.TryGetValue(prefab, out Stack<Projectile> pool))
+        {
+            pool = new Stack<Projectile>();
+            pools[prefab] = pool;
+        }
+
+        while (pool.Count > 0)
+        {
+            Projectile reused = pool.Pop();
+            if (reused == null) continue;
+            reused.transform.position = position;
+            reused.gameObject.SetActive(true);
+            return reused;
+        }
+
+        Projectile created = Instantiate(prefab, position, Quaternion.identity);
+        created.prefab = prefab;
+        return created;
+    }
 
     void Awake()
     {
@@ -23,14 +51,32 @@ public class Projectile : MonoBehaviour
         rb.linearVelocity = dir * speed;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
-        Destroy(gameObject, lifeTime);
+        dieAt = Time.time + lifeTime;
+        flying = true;
+    }
+
+    void Update()
+    {
+        if (flying && Time.time >= dieAt) Release();
+    }
+
+    void Release()
+    {
+        if (!flying) return;
+        flying = false;
+        rb.linearVelocity = Vector2.zero;
+        if (prefab == null) { Destroy(gameObject); return; }
+        gameObject.SetActive(false);
+        pools[prefab].Push(this);
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
+        if (!flying) return;
+
         if ((groundMask.value & (1 << other.gameObject.layer)) != 0)
         {
-            Destroy(gameObject);
+            Release();
             return;
         }
 
@@ -40,7 +86,7 @@ public class Projectile : MonoBehaviour
             if (player != null)
             {
                 player.TakeDamage(damage, transform.position);
-                Destroy(gameObject);
+                Release();
             }
         }
         else
@@ -49,7 +95,7 @@ public class Projectile : MonoBehaviour
             if (enemy != null)
             {
                 enemy.TakeDamage(damage);
-                Destroy(gameObject);
+                Release();
             }
         }
     }

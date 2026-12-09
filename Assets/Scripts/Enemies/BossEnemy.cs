@@ -8,7 +8,6 @@ public class BossEnemy : MonoBehaviour
     enum State { Sleep, Fly, WindUp, Shoot, Dead }
 
     [SerializeField] BossStats stats;
-    [SerializeField] string bossName = "FLYING DEMON";
     [SerializeField] Projectile projectilePrefab;
     [SerializeField] Vector2 mouthOffset = new Vector2(1.2f, 0.2f);
     [SerializeField] Color windUpColor = new Color(1f, 0.45f, 0.45f);
@@ -94,7 +93,7 @@ public class BossEnemy : MonoBehaviour
                 Hover(0f);
                 if (playerAlive && player.transform.position.x >= activateX && EnemyUtils.IsOnScreen(transform.position))
                 {
-                    if (bar != null) bar.Show(bossName);
+                    if (bar != null) bar.Show(Loc.Get("boss"));
                     nextShotTime = Time.time + stats.shootInterval;
                     ChangeState(State.Fly);
                 }
@@ -146,7 +145,7 @@ public class BossEnemy : MonoBehaviour
         {
             float angle = (i - (count - 1) * 0.5f) * stats.phase2SpreadAngle;
             Vector2 dir = Quaternion.Euler(0f, 0f, angle) * aim;
-            Projectile shot = Instantiate(projectilePrefab, mouth, Quaternion.identity);
+            Projectile shot = Projectile.Spawn(projectilePrefab, mouth);
             shot.Launch(dir, stats.projectileSpeed, stats.projectileDamage);
         }
     }
@@ -157,7 +156,7 @@ public class BossEnemy : MonoBehaviour
         if (!enraged && !health.IsDead && health.Fraction <= stats.phase2HealthFraction)
         {
             enraged = true;
-            if (bar != null) bar.SetEnraged(bossName + "  (ENRAGED)");
+            if (bar != null) bar.SetEnraged(Loc.Get("boss") + "  (" + Loc.Get("enraged") + ")");
             if (state != State.WindUp) sr.color = CurrentBaseColor();
             UpdateLabel();
         }

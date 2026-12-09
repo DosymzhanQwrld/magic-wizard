@@ -12,6 +12,8 @@ public class PlayerHealth : MonoBehaviour
 
     int hearts;
     float invincibleUntil;
+    float safeTimer;
+    Vector3 safePosition;
     Rigidbody2D rb;
     SpriteRenderer sr;
     PlayerController controller;
@@ -22,6 +24,7 @@ public class PlayerHealth : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         controller = GetComponent<PlayerController>();
         hearts = stats.maxHearts;
+        safePosition = transform.position;
         UpdateHearts();
     }
 
@@ -29,6 +32,28 @@ public class PlayerHealth : MonoBehaviour
     {
         if (!IsDead && transform.position.y < fallDeathY)
             Die();
+
+        safeTimer += Time.deltaTime;
+        if (!IsDead && safeTimer >= 0.5f && controller.IsGrounded())
+        {
+            safeTimer = 0f;
+            safePosition = transform.position;
+        }
+    }
+
+    public void Revive()
+    {
+        if (!IsDead) return;
+        IsDead = false;
+        hearts = 1;
+        UpdateHearts();
+        transform.position = safePosition + Vector3.up * 0.5f;
+        rb.linearVelocity = Vector2.zero;
+        sr.color = Color.white;
+        controller.enabled = true;
+        controller.InputLocked = false;
+        invincibleUntil = Time.time + 2f;
+        StartCoroutine(HurtRoutine());
     }
 
     public void TakeDamage(int damage, Vector2 fromPosition)

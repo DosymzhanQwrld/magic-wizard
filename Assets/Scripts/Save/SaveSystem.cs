@@ -78,12 +78,19 @@ public static class SaveSystem
         Save();
     }
 
+    public static void SetLanguage(string code)
+    {
+        Data.language = code;
+        Save();
+    }
+
     public static void ResetProgress()
     {
         var fresh = new SaveData
         {
             musicVolume = Data.musicVolume,
-            sfxVolume = Data.sfxVolume
+            sfxVolume = Data.sfxVolume,
+            language = Data.language
         };
         data = fresh;
         Save();
@@ -118,6 +125,7 @@ public static class SaveSystem
         d.bestScore = Mathf.Max(0, d.bestScore);
         d.musicVolume = float.IsNaN(d.musicVolume) ? new SaveData().musicVolume : Mathf.Clamp01(d.musicVolume);
         d.sfxVolume = float.IsNaN(d.sfxVolume) ? new SaveData().sfxVolume : Mathf.Clamp01(d.sfxVolume);
+        if (!Loc.IsSupported(d.language)) d.language = "";
         d.version = SaveData.CurrentVersion;
     }
 }

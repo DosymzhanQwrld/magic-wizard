@@ -34,3 +34,11 @@ What I asked the AI agent, what it got wrong, what I changed and why.
 2026-12-03  I built the HitFlash Shader Graph myself (Sprite Unlit: texture × vertex color, lerp to a white flash). First I named the property FlashAmout; the code looks for _FlashAmount, so I fixed the Reference. The flash is set with a MaterialPropertyBlock, so no new material is made on every hit.
 2026-12-03  Hit stop sets timeScale to 0 for 0.04–0.15 s and only gives time back if the game is not paused and the level is not over, so it can never unpause the game or unfreeze the victory screen.
 2026-12-03  Android caps games at 30 FPS by default, so the game now asks for 60. An on-screen FPS counter and an FX ON/OFF button were added for the 30+ FPS proof and the before/after video.
+
+## Weeks 14–15 — Monetization and release
+
+2026-12-09  My goblin stuttered at the start of its run. The agent split my video into frames and measured the goblin: every 6th frame it did not move. Physics runs 50 times a second and the game draws 60 frames, and the goblin's Rigidbody2D had no interpolation (the player had it). Turning on Interpolate fixed it; I checked it in the game.
+2026-12-09  Ads use the Google Mobile Ads plugin from OpenUPM with Google's public test IDs, so no real ads are shown. I chose where they go: a banner only in the main menu (so it never covers the joystick), an interstitial after a won level, and a rewarded ad that revives the player once per try with 1 heart at the last place they stood on the ground.
+2026-12-09  Object pooling: fireballs, arrows, boss fireballs and dropped hearts are now reused instead of created and destroyed every shot. Particles were already reused (one system per effect type).
+2026-12-09  Localization en / ru / kk: every scene text in English works as a key, a LocalizedText component swaps it at runtime, and a language button in Settings cycles the language and saves it in save.json. I checked that the game font has all Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і).
+2026-12-09  Privacy policy page (privacy.html, GitHub Pages) and a store page draft with an icon, screenshots and descriptions in three languages.

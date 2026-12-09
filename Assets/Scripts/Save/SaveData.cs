@@ -12,4 +12,5 @@ public class SaveData
     public List<int> levelBestScores = new List<int>();
     public float musicVolume = 0.8f;
     public float sfxVolume = 1f;
+    public string language = "";
 }

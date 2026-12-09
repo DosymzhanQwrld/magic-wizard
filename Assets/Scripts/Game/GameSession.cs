@@ -17,10 +17,16 @@ public class GameSession : MonoBehaviour
     [SerializeField] TMP_Text victoryText;
     [SerializeField] float restartDelay = 1.2f;
     [SerializeField] float victoryDelay = 3f;
+    [SerializeField] float reviveDelay = 0.8f;
+    [SerializeField] float reviveBonusTime = 30f;
+    [SerializeField] float maxAdWait = 60f;
     [SerializeField] string menuScene = "MainMenu";
 
     int score;
     bool levelOver;
+    bool revived;
+
+    public bool IsLevelOver => levelOver;
     float timeLeft;
     bool timerRunning;
     int levelIndex;
@@ -80,12 +86,50 @@ public class GameSession : MonoBehaviour
         if (levelOver) return;
         levelOver = true;
         Sfx.Play(Sound.Lose, 1f, 0.5f);
-        StartCoroutine(RestartAfterDelay());
+        bool canRevive = !revived && AdsManager.Instance != null && AdsManager.Instance.HasRewarded;
+        StartCoroutine(canRevive ? OfferRevive() : RestartAfterDelay());
     }
 
     IEnumerator RestartAfterDelay()
     {
         yield return new WaitForSeconds(restartDelay);
+        Retry();
+    }
+
+    IEnumerator OfferRevive()
+    {
+        yield return new WaitForSeconds(reviveDelay);
+        Time.timeScale = 0f;
+        RevivePanel.Show(WatchAdToRevive, Retry);
+    }
+
+    void WatchAdToRevive()
+    {
+        AdsManager.Instance.ShowRewarded(earned =>
+        {
+            if (earned) Revive();
+            else Retry();
+        });
+    }
+
+    void Revive()
+    {
+        revived = true;
+        levelOver = false;
+        Time.timeScale = 1f;
+        PlayerHealth player = FindFirstObjectByType<PlayerHealth>();
+        if (player != null) player.Revive();
+        if (timeLeft <= 0f && reviveBonusTime > 0f)
+        {
+            timeLeft = reviveBonusTime;
+            timerRunning = true;
+        }
+    }
+
+    void Retry()
+    {
+        RevivePanel.Hide();
+        Time.timeScale = 1f;
         Tries++;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
@@ -97,8 +141,10 @@ public class GameSession : MonoBehaviour
         if (victoryPanel != null) victoryPanel.SetActive(true);
         timerRunning = false;
         Sfx.Play(Sound.Win);
+        PlayerHealth player = FindFirstObjectByType<PlayerHealth>();
+        if (player != null) Juice.Win(player.transform.position + Vector3.up);
         SaveSystem.CompleteLevel(levelNumber, score, levelCount);
-        if (victoryText != null) victoryText.text = $"{levelName} COMPLETE\nTries: {Tries}   Score: {score}\nBest: {SaveSystem.GetLevelBest(levelNumber)}";
+        if (victoryText != null) victoryText.text = $"{LevelLabel()} {Loc.Get("complete")}\n{Loc.Get("tries")}: {Tries}   {Loc.Get("score")}: {score}\n{Loc.Get("best")}: {SaveSystem.GetLevelBest(levelNumber)}";
         Debug.Log($"{levelName} complete in {Tries} tries");
         StartCoroutine(NextLevel());
     }
@@ -107,6 +153,12 @@ public class GameSession : MonoBehaviour
     {
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(victoryDelay);
+
+        bool adClosed = AdsManager.Instance == null;
+        if (!adClosed) AdsManager.Instance.ShowInterstitial(() => adClosed = true);
+        float giveUpAt = Time.realtimeSinceStartup + maxAdWait;
+        while (!adClosed && Time.realtimeSinceStartup < giveUpAt) yield return null;
+
         Time.timeScale = 1f;
         ResetTries();
         if (levelIndex + 1 < levelCount)
@@ -124,15 +176,20 @@ public class GameSession : MonoBehaviour
 
     void UpdateHud()
     {
-        if (scoreText != null) scoreText.text = $"SCORE {score}";
-        if (triesText != null) triesText.text = $"{levelName}   TRY {Tries}".Trim();
+        if (scoreText != null) scoreText.text = $"{Loc.Get("score")} {score}";
+        if (triesText != null) triesText.text = $"{LevelLabel()}   {Loc.Get("try")} {Tries}".Trim();
         UpdateTime();
+    }
+
+    string LevelLabel()
+    {
+        return string.IsNullOrEmpty(levelName) ? "" : $"{Loc.Get("level")} {levelNumber}";
     }
 
     void UpdateTime()
     {
         if (timeText == null) return;
         int seconds = Mathf.CeilToInt(timeLeft);
-        timeText.text = $"TIME {seconds / 60}:{seconds % 60:00}";
+        timeText.text = $"{Loc.Get("time")} {seconds / 60}:{seconds % 60:00}";
     }
 }

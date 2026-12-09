@@ -12,6 +12,8 @@ public class PlayerHealth : MonoBehaviour
 
     int hearts;
     float invincibleUntil;
+    float safeTimer;
+    Vector3 safePosition;
     Rigidbody2D rb;
     SpriteRenderer sr;
     PlayerController controller;
@@ -22,6 +24,7 @@ public class PlayerHealth : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         controller = GetComponent<PlayerController>();
         hearts = stats.maxHearts;
+        safePosition = transform.position;
         UpdateHearts();
     }
 
@@ -29,6 +32,28 @@ public class PlayerHealth : MonoBehaviour
     {
         if (!IsDead && transform.position.y < fallDeathY)
             Die();
+
+        safeTimer += Time.deltaTime;
+        if (!IsDead && safeTimer >= 0.5f && controller.IsGrounded())
+        {
+            safeTimer = 0f;
+            safePosition = transform.position;
+        }
+    }
+
+    public void Revive()
+    {
+        if (!IsDead) return;
+        IsDead = false;
+        hearts = 1;
+        UpdateHearts();
+        transform.position = safePosition + Vector3.up * 0.5f;
+        rb.linearVelocity = Vector2.zero;
+        sr.color = Color.white;
+        controller.enabled = true;
+        controller.InputLocked = false;
+        invincibleUntil = Time.time + 2f;
+        StartCoroutine(HurtRoutine());
     }
 
     public void TakeDamage(int damage, Vector2 fromPosition)
@@ -39,6 +64,10 @@ public class PlayerHealth : MonoBehaviour
         UpdateHearts();
         if (hearts == 0) { Die(); return; }
         Sfx.Play(Sound.HitPlayer);
+        Juice.Hit(transform.position);
+        Juice.Flash(sr);
+        Juice.Shake(0.25f, 0.25f);
+        Juice.HitStop(0.08f);
 
         invincibleUntil = Time.time + stats.invincibleTime;
         float dir = Mathf.Sign(transform.position.x - fromPosition.x);
@@ -84,6 +113,8 @@ public class PlayerHealth : MonoBehaviour
         sr.enabled = true;
         sr.color = Color.gray;
         Sfx.Play(Sound.DeathPlayer);
+        Juice.Death(transform.position, false);
+        Juice.Shake(0.35f, 0.35f);
         if (GameSession.Instance != null) GameSession.Instance.PlayerDied();
     }
 

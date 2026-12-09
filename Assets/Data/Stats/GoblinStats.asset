@@ -17,7 +17,7 @@ MonoBehaviour:
   viewDistance: 6
   viewAngle: 120
   patrolSpeed: 1.5
-  chaseSpeed: 8
+  chaseSpeed: 3
   attackRange: 1.8
   loseSightTime: 1.5
   windUpTime: 0.5

@@ -21,7 +21,7 @@ public class LevelSelectButton : MonoBehaviour
         if (label == null) return;
         int best = SaveSystem.GetLevelBest(levelNumber);
         label.text = unlocked
-            ? $"LEVEL {levelNumber}\n<size=60%>BEST {best}</size>"
-            : $"LEVEL {levelNumber}\n<size=60%>LOCKED</size>";
+            ? $"{Loc.Get("level")} {levelNumber}\n<size=60%>{Loc.Get("best")} {best}</size>"
+            : $"{Loc.Get("level")} {levelNumber}\n<size=60%>{Loc.Get("locked")}</size>";
     }
 }
